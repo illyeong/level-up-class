@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { cacheItem } from './utils/browserCache';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, db } from './firebase';
 import { doc, getDoc, collection, query, where, getDocs, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore';
@@ -384,8 +385,10 @@ const readSavedStudentSession = () => {
 
 const saveStudentSession = (data) => {
   const payload = JSON.stringify({ ...data, savedAt: Date.now() });
-  sessionStorage.setItem(STUDENT_SESSION_KEY, payload);
-  localStorage.setItem(STUDENT_AUTO_LOGIN_KEY, payload);
+  for (const [storage, key] of [[sessionStorage, STUDENT_SESSION_KEY], [localStorage, STUDENT_AUTO_LOGIN_KEY]]) {
+    // Never restore a previous account if the new account could not be cached.
+    if (!cacheItem(storage, key, payload)) storage.removeItem(key);
+  }
 };
 
 const getKstDateKey = () => {
@@ -467,14 +470,14 @@ function App() {
   const toggleTestPrivacy = () => {
     setTestPrivacyEnabled((prev) => {
       const next = !prev;
-      localStorage.setItem(TEST_PRIVACY_STORAGE_KEY, next ? 'on' : 'off');
+      cacheItem(localStorage, TEST_PRIVACY_STORAGE_KEY, next ? 'on' : 'off');
       return next;
     });
     setTestPrivacyRenderKey((prev) => prev + 1);
   };
 
   useEffect(() => {
-    localStorage.setItem('studentThemeMode', themeMode);
+    cacheItem(localStorage, 'studentThemeMode', themeMode);
   }, [themeMode]);
 
   useEffect(() => {
@@ -526,7 +529,7 @@ function App() {
         const saved = readSavedStudentSession();
         if (saved) {
           setStudentInfo(saved);
-          sessionStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(saved));
+          cacheItem(sessionStorage, STUDENT_SESSION_KEY, JSON.stringify(saved));
           markStudentActive(saved);
           setAppMode('student');
         } else {

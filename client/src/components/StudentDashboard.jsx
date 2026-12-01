@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { cacheItem } from '../utils/browserCache';
 import {
   collection, getDocs, getDoc, doc, setDoc, deleteDoc, runTransaction,
   query, where, limit, serverTimestamp,
@@ -115,7 +116,7 @@ function TodayQuestWidget({ studentId, teacherUid, onYesterdayLog, onStudentRewa
         }
         if (cleanedQuests.length > 0) {
           const todayStr = new Date().toDateString();
-          localStorage.setItem(`levelup_yesterday_log_${studentId}`, JSON.stringify({ date: todayStr, quests: cleanedQuests }));
+          cacheItem(localStorage, `levelup_yesterday_log_${studentId}`, JSON.stringify({ date: todayStr, quests: cleanedQuests }));
           onYesterdayLog?.(cleanedQuests);
         }
 
@@ -619,7 +620,7 @@ const StudentDashboard = ({ studentCode, onChangeView, themeMode = 'dark' }) => 
       const prevMaxExp = getMaxExpForLevel(stored);
       setLevelUpData({ prevLevel: stored, newLevel: current, expGained: prevMaxExp, maxExp: prevMaxExp });
     }
-    localStorage.setItem(key, String(current));
+    cacheItem(localStorage, key, String(current));
   }, [studentData?.id, studentData?.level]);
 
   // 배움노트 신규 승인 뱃지
@@ -658,7 +659,7 @@ const StudentDashboard = ({ studentCode, onChangeView, themeMode = 'dark' }) => 
   const handleCloseYesterday = () => {
     setShowYesterdayPopup(false);
     if (studentData?.id) {
-      localStorage.setItem(`levelup_yesterday_shown_${studentData.id}`, new Date().toDateString());
+      cacheItem(localStorage, `levelup_yesterday_shown_${studentData.id}`, new Date().toDateString());
     }
   };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { cacheItem } from '../../utils/browserCache';
 import { createPortal } from 'react-dom';
 import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { db } from '../../firebase';
@@ -324,11 +325,11 @@ function TeacherLayout({
   }, [refreshApprovalBadgeCounts]);
 
   useEffect(() => {
-    localStorage.setItem('teacherThemeMode', teacherThemeMode);
+    cacheItem(localStorage, 'teacherThemeMode', teacherThemeMode);
   }, [teacherThemeMode]);
 
   useEffect(() => {
-    localStorage.setItem('teacherFont', teacherFont);
+    cacheItem(localStorage, 'teacherFont', teacherFont);
   }, [teacherFont]);
 
   // 학급별 UI 설정 경로 (전역 문서 대신 학급 문서에 저장)
